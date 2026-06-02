@@ -126,6 +126,25 @@ a { color: var(--accent); }
   border-color: var(--tab, var(--accent));
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tab, var(--accent)) 16%, transparent);
+  color: var(--tab, var(--accent));
+  flex: none;
+}
+.part-icon { width: 28px; height: 28px; display: block; }
 .card .num {
   font-size: 13px;
   color: var(--ink-soft);
@@ -170,6 +189,34 @@ a { color: var(--accent); }
 .pager a:hover { color: var(--ink); border-color: var(--accent); }
 .pager a.disabled { opacity: 0.35; pointer-events: none; }
 
+/* Big named Prev/Next buttons at the bottom of a part page */
+.pager-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 36px;
+}
+.pager-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pager-btn:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+.pager-btn .pager-dir { font-size: 13px; color: var(--ink-soft); }
+.pager-btn .pager-name { font-size: 19px; font-weight: 600; color: var(--ink); }
+#next { text-align: right; }
+.pager-btn.disabled { opacity: 0.3; pointer-events: none; }
+
 .badge {
   display: inline-block;
   font-size: 12px;
@@ -181,8 +228,58 @@ a { color: var(--accent); }
   border: 1px solid var(--line);
   color: var(--tab, var(--accent));
 }
+.part-head-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.part-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tab, var(--accent)) 16%, transparent);
+  color: var(--tab, var(--accent));
+  flex: none;
+}
+.part-head-icon .part-icon { width: 36px; height: 36px; }
+.progress {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
 .part-header h1 { font-size: clamp(28px, 5vw, 42px); margin: 12px 0 4px; }
-.part-header .tagline { color: var(--ink-soft); font-size: 18px; margin: 0 0 22px; }
+.part-header .tagline { color: var(--ink-soft); font-size: 18px; margin: 0 0 18px; }
+
+/* Read-aloud button */
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tab, var(--accent));
+  background: color-mix(in srgb, var(--tab, var(--accent)) 14%, transparent);
+  border: 1.5px solid var(--tab, var(--accent));
+  border-radius: 999px;
+  padding: 11px 22px;
+  cursor: pointer;
+  margin-bottom: 22px;
+  transition: background 0.15s, transform 0.1s;
+}
+.listen-btn:hover { background: color-mix(in srgb, var(--tab, var(--accent)) 24%, transparent); }
+.listen-btn:active { transform: scale(0.97); }
+.listen-btn .listen-icon { font-size: 19px; line-height: 1; }
+.listen-btn.is-playing {
+  background: var(--tab, var(--accent));
+  color: #0b1120;
+}
 
 /* 3D viewer */
 .viewer {
@@ -243,4 +340,5 @@ footer {
 @media (max-width: 520px) {
   .topbar { flex-direction: column; align-items: stretch; }
   .pager { justify-content: space-between; }
+  .pager-bottom { grid-template-columns: 1fr; }
 }

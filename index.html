@@ -43,6 +43,7 @@
   </div>
 
   <script src="parts.js"></script>
+  <script src="icons.js"></script>
   <script>
     const CATEGORIES = [
       { key: "Core", label: "Inside the Box — Core Parts", cls: "cat-Core" },
@@ -71,14 +72,22 @@
         const a = document.createElement("a");
         a.className = "card " + cat.cls;
         a.href = "part.html?id=" + encodeURIComponent(p.id);
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+        const icon = document.createElement("span");
+        icon.className = "card-icon";
+        icon.innerHTML = iconHtml(p.id);
         const num = document.createElement("div");
         num.className = "num";
-        num.textContent = "Part " + String(n).padStart(2, "0");
+        num.textContent = "Part " + String(n).padStart(2, "0") + " of " + PARTS.length;
+        top.append(icon, num);
+
         const h3 = document.createElement("h3");
         h3.textContent = p.name;
         const desc = document.createElement("p");
         desc.textContent = p.tagline;
-        a.append(num, h3, desc);
+        a.append(top, h3, desc);
         grid.appendChild(a);
       });
 

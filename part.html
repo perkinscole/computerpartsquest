@@ -10,13 +10,20 @@
   <div class="wrap">
     <div class="topbar">
       <a class="back" href="index.html">&larr; All parts</a>
-      <div class="pager">
-        <a id="prev" href="#">&larr; Previous</a>
-        <a id="next" href="#">Next &rarr;</a>
-      </div>
     </div>
 
     <div id="content"></div>
+
+    <nav class="pager pager-bottom">
+      <a id="prev" class="pager-btn" href="#">
+        <span class="pager-dir">&larr; Previous</span>
+        <span class="pager-name" id="prev-name"></span>
+      </a>
+      <a id="next" class="pager-btn" href="#">
+        <span class="pager-dir">Next &rarr;</span>
+        <span class="pager-name" id="next-name"></span>
+      </a>
+    </nav>
 
     <footer>
       <p>Drag to rotate &middot; scroll to zoom. <a href="index.html">Back to all parts</a></p>
@@ -24,6 +31,7 @@
   </div>
 
   <script src="parts.js"></script>
+  <script src="icons.js"></script>
   <script>
     const CAT_CLASS = {
       "Core": "cat-Core",
@@ -48,6 +56,8 @@
         return;
       }
 
+      const partNum = idx + 1;
+
       const p = PARTS[idx];
       const catClass = CAT_CLASS[p.category] || "cat-Core";
       document.title = p.name + " — What's in a Computer?";
@@ -60,9 +70,19 @@
 
       content.innerHTML = `
         <header class="part-header ${catClass}">
-          <span class="badge">${p.category}</span>
+          <div class="part-head-top">
+            <span class="part-head-icon">${iconHtml(p.id)}</span>
+            <div>
+              <span class="badge">${p.category}</span>
+              <span class="progress">Part ${partNum} of ${PARTS.length}</span>
+            </div>
+          </div>
           <h1>${p.name}</h1>
           <p class="tagline">${p.tagline}</p>
+          <button type="button" id="listen" class="listen-btn">
+            <span class="listen-icon" aria-hidden="true">🔊</span>
+            <span class="listen-label">Listen</span>
+          </button>
         </header>
 
         <div class="viewer">
@@ -95,10 +115,62 @@
 
       const prev = document.getElementById("prev");
       const next = document.getElementById("next");
-      if (idx > 0) prev.href = "part.html?id=" + encodeURIComponent(PARTS[idx - 1].id);
-      else prev.classList.add("disabled");
-      if (idx < PARTS.length - 1) next.href = "part.html?id=" + encodeURIComponent(PARTS[idx + 1].id);
-      else next.classList.add("disabled");
+      if (idx > 0) {
+        prev.href = "part.html?id=" + encodeURIComponent(PARTS[idx - 1].id);
+        document.getElementById("prev-name").textContent = PARTS[idx - 1].name;
+      } else prev.classList.add("disabled");
+      if (idx < PARTS.length - 1) {
+        next.href = "part.html?id=" + encodeURIComponent(PARTS[idx + 1].id);
+        document.getElementById("next-name").textContent = PARTS[idx + 1].name;
+      } else next.classList.add("disabled");
+
+      setupListen(p);
+    }
+
+    // Read-aloud using the browser's built-in voice.
+    function setupListen(p) {
+      const btn = document.getElementById("listen");
+      if (!btn) return;
+      const synth = window.speechSynthesis;
+      if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
+        btn.style.display = "none";
+        return;
+      }
+
+      const script = [
+        p.name + ".",
+        p.tagline,
+        "What is it? " + p.whatIsIt,
+        "What does it do? " + p.whatItDoes,
+        "Key facts. " + p.facts.join(". ") + ".",
+        "Think of it like this. " + p.analogy,
+      ].join(" ");
+
+      const label = btn.querySelector(".listen-label");
+      let speaking = false;
+
+      function stop() {
+        synth.cancel();
+        speaking = false;
+        btn.classList.remove("is-playing");
+        label.textContent = "Listen";
+      }
+
+      btn.addEventListener("click", () => {
+        if (speaking) { stop(); return; }
+        const u = new SpeechSynthesisUtterance(script);
+        u.rate = 0.95;
+        u.onend = stop;
+        u.onerror = stop;
+        synth.cancel();
+        synth.speak(u);
+        speaking = true;
+        btn.classList.add("is-playing");
+        label.textContent = "Stop";
+      });
+
+      // Stop talking if the student leaves the page.
+      window.addEventListener("pagehide", stop);
     }
 
     render();
