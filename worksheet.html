@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worksheet — What's in a Computer?</title>
+  <style>
+    :root { --ink: #111; --muted: #555; --line: #bbb; --rule: #222; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Georgia, serif;
+      color: var(--ink);
+      background: #e9eef5;
+      line-height: 1.5;
+    }
+
+    /* On-screen toolbar (hidden when printing) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      background: #16213e;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .toolbar p { margin: 0; font-size: 14px; color: #cdd6f0; }
+    .toolbar a { color: #4dd0e1; }
+    .btn {
+      background: #4dd0e1;
+      color: #0f1729;
+      border: 0;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { background: #6fe0ee; }
+
+    /* The printable sheet */
+    .sheet {
+      background: #fff;
+      max-width: 8.5in;
+      margin: 20px auto;
+      padding: 0.7in 0.75in;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+    }
+
+    .doc-head { border-bottom: 2px solid var(--rule); padding-bottom: 10px; margin-bottom: 4px; }
+    .doc-head h1 { margin: 0 0 2px; font-size: 26px; }
+    .doc-head .sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .name-row {
+      display: flex;
+      gap: 24px;
+      margin: 14px 0 6px;
+      font-size: 15px;
+    }
+    .name-row .field { flex: 1; }
+    .name-row .field.small { flex: 0 0 30%; }
+    .blank { display: inline-block; border-bottom: 1px solid var(--ink); min-width: 120px; }
+    .name-row .field .blank { width: 100%; }
+
+    .lead { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+
+    .part {
+      margin-top: 18px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .part h2 {
+      font-size: 17px;
+      margin: 0 0 2px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 3px;
+    }
+    .part .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 8px;
+      font-style: italic;
+    }
+    ol.q { margin: 0; padding-left: 22px; }
+    ol.q li { margin: 0 0 4px; font-size: 14px; }
+    .answer { display: block; border-bottom: 1px solid var(--line); height: 20px; margin: 4px 0 10px; }
+
+    .section-label {
+      margin: 22px 0 0;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0.4in 0.5in; }
+      a { color: #000; text-decoration: none; }
+    }
+    @page { margin: 0.5in; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <p>Printable student worksheet. Pairs with the <a href="index.html">What's in a Computer? site</a>. Click print, then choose "Save as PDF" or send to a printer.</p>
+    <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="sheet">
+    <div class="doc-head">
+      <h1>What's in a Computer? — Webquest Worksheet</h1>
+      <p class="sub">Use the class website to explore each part, then answer the questions below.</p>
+    </div>
+
+    <div class="name-row">
+      <div class="field">Name: <span class="blank"></span></div>
+      <div class="field small">Date: <span class="blank"></span></div>
+      <div class="field small">Class: <span class="blank"></span></div>
+    </div>
+    <p class="lead">For each part: open its page, spin the 3D model, read the information, and answer in complete sentences.</p>
+
+    <div id="worksheet"></div>
+
+    <p class="footer-note">Created with the "What's in a Computer?" webquest. Teachers: free to print and use in class.</p>
+  </div>
+
+  <script src="parts.js"></script>
+  <script>
+    // Questions keyed by part id. Edit freely — order and part names come from parts.js.
+    const QUESTIONS = {
+      "motherboard": [
+        "What is the main job of the motherboard?",
+        "Name two parts that plug into the motherboard.",
+        "What does the chipset on the motherboard control?",
+      ],
+      "cpu": [
+        "What does CPU stand for?",
+        "The CPU is often called the ______ of the computer. Why?",
+        "What unit is used to measure how fast a CPU is?",
+      ],
+      "ram": [
+        "What does RAM stand for?",
+        "What happens to the information in RAM when the computer is turned off?",
+        "Explain one way RAM is different from storage.",
+      ],
+      "gpu": [
+        "What does GPU stand for?",
+        "What does the GPU create for the user?",
+        "Name one task besides gaming that needs a good GPU.",
+      ],
+      "storage": [
+        "What are the two main types of storage drives?",
+        "Which type of drive is faster: an SSD or an HDD?",
+        "What important software lives on the storage drive?",
+      ],
+      "psu": [
+        "What does PSU stand for?",
+        "What does the power supply convert (change one kind of power into another)?",
+        "What unit is a power supply rated in?",
+      ],
+      "case": [
+        "List two jobs the case does for the computer.",
+        "Why is good airflow through the case important?",
+        "Name one size that computer cases come in.",
+      ],
+      "monitor": [
+        "Is a monitor an input device or an output device?",
+        "What does a monitor's 'resolution' tell you?",
+        "Name one type of cable that connects a monitor to the GPU.",
+      ],
+      "keyboard": [
+        "Is a keyboard an input device or an output device?",
+        "What happens when you press a key?",
+        "Name one special key (like Shift or Ctrl) and what it does.",
+      ],
+      "mouse": [
+        "Is a mouse an input device or an output device?",
+        "What does moving the mouse do on the screen?",
+        "What part on the bottom of the mouse tracks its movement?",
+      ],
+      "headset": [
+        "Are speakers and headphones input or output devices?",
+        "Is a microphone an input device or an output device?",
+        "What is a headset? (What two things does it combine?)",
+      ],
+      "cpu-cooler": [
+        "What problem does the CPU cooler solve?",
+        "What is the job of 'thermal paste'?",
+        "What are the two types of CPU cooling mentioned on the page?",
+      ],
+      "case-fan": [
+        "What is the difference between an intake fan and an exhaust fan?",
+        "What unit are case fans measured in?",
+      ],
+      "network-card": [
+        "What does NIC stand for?",
+        "What are the two ways a network card can connect to a network?",
+        "What is the unique address that every network card has called?",
+      ],
+    };
+
+    const SECTIONS = {
+      "Core": "Part 1 — Inside the Box (Core Parts)",
+      "Peripheral": "Part 2 — Outside the Box (Peripherals)",
+      "Cooling & Extras": "Part 3 — Cooling & Extras",
+    };
+
+    const root = document.getElementById("worksheet");
+    let n = 0;
+    let lastCategory = null;
+
+    PARTS.forEach((p) => {
+      if (p.category !== lastCategory) {
+        lastCategory = p.category;
+        const label = document.createElement("p");
+        label.className = "section-label";
+        label.textContent = SECTIONS[p.category] || p.category;
+        root.appendChild(label);
+      }
+
+      n += 1;
+      const qs = QUESTIONS[p.id] || [];
+      const block = document.createElement("div");
+      block.className = "part";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = n + ". " + p.name;
+      block.appendChild(h2);
+
+      const meta = document.createElement("p");
+      meta.className = "meta";
+      meta.textContent = "Open: part.html?id=" + p.id;
+      block.appendChild(meta);
+
+      const ol = document.createElement("ol");
+      ol.className = "q";
+      qs.forEach((q) => {
+        const li = document.createElement("li");
+        li.textContent = q;
+        const ans = document.createElement("span");
+        ans.className = "answer";
+        li.appendChild(ans);
+        ol.appendChild(li);
+      });
+      block.appendChild(ol);
+      root.appendChild(block);
+    });
+  </script>
+</body>
+</html>

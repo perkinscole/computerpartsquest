@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part — What's in a Computer?</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html">&larr; All parts</a>
+      <div class="pager">
+        <a id="prev" href="#">&larr; Previous</a>
+        <a id="next" href="#">Next &rarr;</a>
+      </div>
+    </div>
+
+    <div id="content"></div>
+
+    <footer>
+      <p>Drag to rotate &middot; scroll to zoom. <a href="index.html">Back to all parts</a></p>
+    </footer>
+  </div>
+
+  <script src="parts.js"></script>
+  <script>
+    const CAT_CLASS = {
+      "Core": "cat-Core",
+      "Peripheral": "cat-Peripheral",
+      "Cooling & Extras": "cat-Cooling",
+    };
+
+    function getId() {
+      return new URLSearchParams(window.location.search).get("id");
+    }
+
+    function render() {
+      const id = getId();
+      const idx = PARTS.findIndex((p) => p.id === id);
+      const content = document.getElementById("content");
+
+      if (idx === -1) {
+        content.innerHTML =
+          '<p>Part not found. <a href="index.html">Return to the list</a>.</p>';
+        document.getElementById("prev").classList.add("disabled");
+        document.getElementById("next").classList.add("disabled");
+        return;
+      }
+
+      const p = PARTS[idx];
+      const catClass = CAT_CLASS[p.category] || "cat-Core";
+      document.title = p.name + " — What's in a Computer?";
+      document.body.classList.add(catClass);
+
+      const factsHtml = p.facts.map((f) => "<li>" + f + "</li>").join("");
+      const embed =
+        "https://sketchfab.com/models/" + p.sketchfabId +
+        "/embed?ui_theme=dark&autospin=0.3&preload=1";
+
+      content.innerHTML = `
+        <header class="part-header ${catClass}">
+          <span class="badge">${p.category}</span>
+          <h1>${p.name}</h1>
+          <p class="tagline">${p.tagline}</p>
+        </header>
+
+        <div class="viewer">
+          <iframe title="${p.name} 3D model" src="${embed}"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+        </div>
+        <p class="viewer-hint">Drag the model to spin it around. Scroll or pinch to zoom in for a closer look.</p>
+        <p class="credit">3D model: <a href="${p.creditUrl}" target="_blank" rel="noopener">${p.credit}</a> on Sketchfab.</p>
+
+        <div class="info ${catClass}">
+          <div class="info-block">
+            <h2>What is it?</h2>
+            <p>${p.whatIsIt}</p>
+          </div>
+          <div class="info-block">
+            <h2>What does it do?</h2>
+            <p>${p.whatItDoes}</p>
+          </div>
+          <div class="info-block">
+            <h2>Key facts</h2>
+            <ul class="facts">${factsHtml}</ul>
+          </div>
+          <div class="info-block">
+            <h2>Think of it like...</h2>
+            <p class="analogy">${p.analogy}</p>
+          </div>
+        </div>
+      `;
+
+      const prev = document.getElementById("prev");
+      const next = document.getElementById("next");
+      if (idx > 0) prev.href = "part.html?id=" + encodeURIComponent(PARTS[idx - 1].id);
+      else prev.classList.add("disabled");
+      if (idx < PARTS.length - 1) next.href = "part.html?id=" + encodeURIComponent(PARTS[idx + 1].id);
+      else next.classList.add("disabled");
+    }
+
+    render();
+  </script>
+</body>
+</html>

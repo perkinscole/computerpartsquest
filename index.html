@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What's in a Computer? — Webquest</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <h1>What's in a Computer?</h1>
+      <p>Every computer is built from parts that work together. Spin the computer below to take a look, then click each part to learn what it does!</p>
+    </header>
+
+    <section class="hero">
+      <div class="viewer hero-viewer">
+        <iframe title="Gaming desktop computer 3D model"
+          src="https://sketchfab.com/models/d1d8282c9916438091f11aeb28787b66/embed?ui_theme=dark&autospin=0.4&autostart=1&preload=1&ui_hint=2&ui_infos=0"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+      </div>
+      <p class="hero-hint">Grab the computer and drag to spin it. Scroll or pinch to zoom in!</p>
+      <p class="credit">3D model: <a href="https://sketchfab.com/3d-models/gaming-desktop-pc-d1d8282c9916438091f11aeb28787b66" target="_blank" rel="noopener">Gaming Desktop PC by Yolala3D</a> on Sketchfab.</p>
+    </section>
+
+    <section class="instructions">
+      <h2>How to use this site</h2>
+      <ol>
+        <li>Click a part below to open its page.</li>
+        <li>Drag the 3D model to rotate it and scroll to zoom in.</li>
+        <li>Read the <strong>What is it?</strong>, <strong>What does it do?</strong>, and <strong>Key facts</strong> sections.</li>
+        <li>Use what you learn to answer the questions on your worksheet.</li>
+      </ol>
+      <p class="worksheet-link"><a href="worksheet.html">Teachers: open the printable worksheet &rarr;</a></p>
+    </section>
+
+    <main id="catalog"></main>
+
+    <footer>
+      <p>3D models embedded from <a href="https://sketchfab.com" target="_blank" rel="noopener">Sketchfab</a> creators. Built as a classroom webquest.</p>
+    </footer>
+  </div>
+
+  <script src="parts.js"></script>
+  <script>
+    const CATEGORIES = [
+      { key: "Core", label: "Inside the Box — Core Parts", cls: "cat-Core" },
+      { key: "Peripheral", label: "Outside the Box — Peripherals", cls: "cat-Peripheral" },
+      { key: "Cooling & Extras", label: "Cooling & Extras", cls: "cat-Cooling" },
+    ];
+
+    const catalog = document.getElementById("catalog");
+    let counter = 0;
+
+    CATEGORIES.forEach((cat) => {
+      const parts = PARTS.filter((p) => p.category === cat.key);
+      if (!parts.length) return;
+
+      const title = document.createElement("h2");
+      title.className = "category-title " + cat.cls;
+      title.textContent = cat.label;
+      catalog.appendChild(title);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      parts.forEach((p) => {
+        counter += 1;
+        const n = counter;
+        const a = document.createElement("a");
+        a.className = "card " + cat.cls;
+        a.href = "part.html?id=" + encodeURIComponent(p.id);
+        const num = document.createElement("div");
+        num.className = "num";
+        num.textContent = "Part " + String(n).padStart(2, "0");
+        const h3 = document.createElement("h3");
+        h3.textContent = p.name;
+        const desc = document.createElement("p");
+        desc.textContent = p.tagline;
+        a.append(num, h3, desc);
+        grid.appendChild(a);
+      });
+
+      catalog.appendChild(grid);
+    });
+  </script>
+</body>
+</html>
